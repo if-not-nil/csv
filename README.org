@@ -1,5 +1,7 @@
-* c++23 csv parser
+* c++23 csv parser library
 done for a week of learning cpp, orgmode, and making myself write better docs
+
+refer to ~example.cpp~
 
 put up for a uni assignment submission, wont be maintained, dont use but feel
 free to criticise in issues
