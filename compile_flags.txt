@@ -1,0 +1,5 @@
+-std=c++23
+-stdlib=libc++
+-I/Users/test/uni/oop/src
+-include
+src/prelude.hpp

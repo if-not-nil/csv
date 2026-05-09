@@ -1,0 +1,75 @@
+* c++23 csv parser
+done for a week of learning cpp, orgmode, and making myself write better docs
+
+put up for a uni assignment submission, wont be maintained, dont use but feel
+free to criticise in issues
+
+* running
+this compiles on clang 17.0
+
+#+BEGIN_SRC bash
+make example
+#+END_SRC
+
+* todo
+** DONE put a concept on a traverser
+** TODO takes 3 seconds to compile, assemble pch properly or use modules
+
+* doc
+** classes
+
+#+attr_html: :class border collapsed
+| class         | description                                                      |
+|--------------+-------------------------------------------------------------------|
+| ~DataElement~ | base (virtual ~toString~, ~getTypeName~, ~isEmpty~, ~clear~)     |
+| ~TextField~   | string values                                                    |
+| ~NumericField~ | double base (~negate~, ~absolute~)                              |
+| ~IntegerField~ | int storage, synced with ~NumericField::m_value~                |
+| ~FloatField~  | double storage, precision control                                |
+
+~DataElement~ is abstract base. ~IntegerField~ and ~FloatField~ derive from ~NumericField~
+
+** parsing
+
+#+begin_src cpp
+CSVParser p{};
+p.parse("data.csv"); // returns vector<vector<unique_ptr<DataElement>>>
+p.getHeaders();      // first row if hasHeader=true
+#+end_src
+
+auto-detection of int/float/text. quoted fields supported
+
+** processing
+
+#+begin_src cpp
+DataProcessor proc{std::move(data)};
+proc.setHeaders(headers);
+proc.printSummary();
+proc.sortByColumn("name", true);
+proc.filterRows("grade", "A");
+proc.sumColumn("age");
+proc.avgColumn("score");
+#+end_src
+
+** generics
+
+#+begin_src cpp
+// collect all integers
+auto ints = proc.filterByType<IntegerField>();
+
+// find rows matching predicate
+auto rows = proc.findRowsBy([](auto& row) { return row[0]->isEmpty(); });
+
+// generic stats
+auto s = computeStats(ints);
+// s.sum, s.avg, s.min, s.max
+
+// traverse with visitor
+traverseData(data, counter);
+processElements(data, [](auto& e) { e.clear(); });
+collectByType<IntegerField>(data);
+#+end_src
+
+** exception
+
+~ParseException~ on fs error || bad csv format. line and column info included
